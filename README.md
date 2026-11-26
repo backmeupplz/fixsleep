@@ -1,4 +1,4 @@
-# [Fix Sleep](https://fixsleep.link) code
+# [Fix Sleep](https://fixsleep.borodutch.com) code
 
 The website that contains rules about how to get better sleep.
 
