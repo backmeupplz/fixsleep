@@ -7,6 +7,8 @@ COPY . .
 RUN yarn build
 
 FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+# Pull Alpine security fixes (openssl) not yet in the caddy base image; drop once caddy re-pushes.
+RUN apk upgrade --no-cache
 COPY --from=build /app/docs /srv
 COPY Caddyfile /etc/caddy/Caddyfile
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
