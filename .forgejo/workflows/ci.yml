@@ -1,0 +1,25 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    # Our own PRs and pushes run on the Mac runners; outsiders' PRs (AGit via the github bot) on Linux
+    runs-on: ${{ (github.event_name != 'pull_request' || contains(fromJSON('["backmeupplz","renovate","claude"]'), github.event.pull_request.user.login)) && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Same Node major as the Dockerfile's build stage, so a dependency that needs a newer Node fails here
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 16
+      # The Mac runners' yarn is a corepack shim that needs a newer Node, so run yarn 1 through npx.
+      # yarn 1 corrupts a cache shared by concurrent installs, so keep it per runner instance
+      - run: npx --yes yarn@1.22.22 install --frozen-lockfile --non-interactive --network-timeout 600000 --cache-folder "$RUNNER_TOOL_CACHE/yarn"
+      - run: npx --yes yarn@1.22.22 build
