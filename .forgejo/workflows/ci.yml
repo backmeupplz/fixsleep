@@ -18,8 +18,10 @@ jobs:
       # Same Node major as the Dockerfile's build stage, so a dependency that needs a newer Node fails here
       - uses: actions/setup-node@v4
         with:
-          node-version: 16
-      # The Mac runners' yarn is a corepack shim that needs a newer Node, so run yarn 1 through npx.
+          node-version: 22
+      # Run yarn 1 through npx: the Mac runners' corepack yarn shim isn't yarn 1.
       # yarn 1 corrupts a cache shared by concurrent installs, so keep it per runner instance
       - run: npx --yes yarn@1.22.22 install --frozen-lockfile --non-interactive --network-timeout 600000 --cache-folder "$RUNNER_TOOL_CACHE/yarn"
       - run: npx --yes yarn@1.22.22 build
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
